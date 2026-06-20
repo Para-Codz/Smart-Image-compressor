@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Image Compressor — Fast, Beautiful, Lossless-ish</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-dark" data-page-load>
+  <!-- Theme transition overlay -->
+  <div class="theme-flash" id="themeFlash" aria-hidden="true"></div>
+
+  <!-- Cursor trail -->
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Background decor -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header" data-enter="1">
+      <div class="brand">
+        <div class="brand-logo">
+          <div class="brand-glow"></div>
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/>
+              <path d="M19 13l.8 2 2 .8-2 .8L19 19l-.8-2-2-.8 2-.8L19 13z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="brand-title gradient-text">Smart Image Compressor</h1>
+          <p class="brand-sub">Fast • Private • Browser-only</p>
+        </div>
+      </div>
+
+      <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats" data-enter="2">
+      <div class="stat-card">
+        <div class="stat-icon-wrap"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div></div>
+        <div><div class="stat-value" id="statCount">0</div><div class="stat-label">Images</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div></div>
+        <div><div class="stat-value" id="statDone">0</div><div class="stat-label">Compressed</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
+        <div><div class="stat-value" id="statSaved">0%</div><div class="stat-label">Saved</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div></div>
+        <div><div class="stat-value" id="statSize">0 B</div><div class="stat-label">Total size</div></div>
+      </div>
+    </section>
+
+    <!-- Main grid -->
+    <main class="main-grid">
+      <!-- Left panel -->
+      <aside class="left-panel" data-enter="3">
+        <!-- Upload -->
+        <div class="panel tilt-card">
+          <div class="panel-inner">
+            <div class="panel-head">
+              <h2>Upload images</h2>
+              <span class="panel-tag">JPG • PNG • WEBP</span>
+            </div>
+
+            <div id="dropzone" class="dropzone">
+              <div class="dropzone-content">
+                <div class="drop-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
+                </div>
+                <p class="drop-title">Drag & drop images here</p>
+                <p class="drop-sub">or click to browse • batch supported</p>
+                <button id="browseBtn" class="btn btn-secondary magnetic" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+                  Choose files
+                </button>
+                <input id="fileInput" type="file" accept="image/*" multiple hidden />
+              </div>
+            </div>
+
+            <div class="privacy-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              All processing happens locally in your browser. No uploads.
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="panel tilt-card">
+          <div class="panel-inner">
+            <div class="panel-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              <h2>Compression settings</h2>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Level</label>
+              <div id="levelGroup" class="seg-group cols-3">
+                <button class="seg" data-level="low"><b>Low</b><span>Visually lossless</span></button>
+                <button class="seg active" data-level="medium"><b>Medium</b><span>Balanced</span></button>
+                <button class="seg" data-level="high"><b>High</b><span>Max savings</span></button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Output format</label>
+              <div id="formatGroup" class="seg-group cols-2">
+                <button class="seg format-btn" data-format="original">Keep original</button>
+                <button class="seg format-btn active" data-format="image/webp">WebP</button>
+                <button class="seg format-btn" data-format="image/jpeg">JPG</button>
+                <button class="seg format-btn" data-format="image/png">PNG</button>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="compressAllBtn" class="btn btn-primary magnetic" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Compress all</span>
+              </button>
+              <button id="downloadAllBtn" class="btn btn-ghost magnetic" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download all</span>
+              </button>
+            </div>
+
+            <button id="clearAllBtn" class="clear-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              Clear all
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right panel -->
+      <section class="right-panel" data-enter="4">
+        <!-- Empty state -->
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/></svg>
+          </div>
+          <h3>No images yet</h3>
+          <p>Drop images to start compressing. We'll show before/after previews, sizes, and savings instantly.</p>
+        </div>
+
+        <!-- Compare viewer -->
+        <div id="comparePanel" class="panel tilt-card" hidden>
+          <div class="panel-inner">
+            <div class="panel-head">
+              <div class="live-dot"><span></span> Live preview</div>
+              <div id="compareTitle" class="panel-title-filename">—</div>
+            </div>
+            <div class="compare-grid">
+              <div class="compare-cell">
+                <div class="compare-label">Before</div>
+                <div class="compare-frame"><img id="beforeImg" alt="original" /></div>
+                <div class="compare-meta">
+                  <span id="beforeSize">—</span>
+                  <span id="beforeDims">—</span>
+                </div>
+              </div>
+              <div class="compare-cell">
+                <div class="compare-label compare-label-accent">After</div>
+                <div class="compare-frame" id="afterFrame"><img id="afterImg" alt="compressed" /></div>
+                <div class="compare-meta">
+                  <span id="afterSize" class="accent">—</span>
+                  <span id="afterDims">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items list -->
+        <div id="itemsList" class="items-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer" data-enter="5">
+      <span>© 2026 Smart Compressor • Built for speed</span>
+      <span class="footer-right">Glassmorphism UI • 100% client-side</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
